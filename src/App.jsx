@@ -2,7 +2,10 @@ import { useState } from "react";
 
 function Square({ value, onSquareClick }) {
   return (
-    <button className="square" onClick={onSquareClick}>
+    <button
+      onClick={onSquareClick}
+      className="w-12 h-12 border text-lg font-bold flex items-center justify-center hover:bg-gray-100 transition"
+    >
       {value}
     </button>
   );
@@ -10,9 +13,7 @@ function Square({ value, onSquareClick }) {
 
 function Board({ xIsNext, squares, onPlay }) {
   function handleClick(i) {
-    if (calculateWinner(squares) || squares[i]) {
-      return;
-    }
+    if (calculateWinner(squares) || squares[i]) return;
 
     const nextSquares = squares.slice();
     nextSquares[i] = xIsNext ? "X" : "O";
@@ -31,21 +32,11 @@ function Board({ xIsNext, squares, onPlay }) {
 
   return (
     <>
-      <div className="status">{status}</div>
-      <div className="board-row">
-        <Square value={squares[0]} onSquareClick={() => handleClick(0)} />
-        <Square value={squares[1]} onSquareClick={() => handleClick(1)} />
-        <Square value={squares[2]} onSquareClick={() => handleClick(2)} />
-      </div>
-      <div className="board-row">
-        <Square value={squares[3]} onSquareClick={() => handleClick(3)} />
-        <Square value={squares[4]} onSquareClick={() => handleClick(4)} />
-        <Square value={squares[5]} onSquareClick={() => handleClick(5)} />
-      </div>
-      <div className="board-row">
-        <Square value={squares[6]} onSquareClick={() => handleClick(6)} />
-        <Square value={squares[7]} onSquareClick={() => handleClick(7)} />
-        <Square value={squares[8]} onSquareClick={() => handleClick(8)} />
+      <div className="mb-3 font-semibold">{status}</div>
+      <div className="grid grid-cols-3 gap-0">
+        {squares.map((val, i) => (
+          <Square key={i} value={val} onSquareClick={() => handleClick(i)} />
+        ))}
       </div>
     </>
   );
@@ -88,8 +79,8 @@ export default function Game() {
     setCurrentMove(nextHistory.length - 1);
   }
 
-  function jumpTo(nextMove) {
-    setCurrentMove(nextMove);
+  function jumpTo(move) {
+    setCurrentMove(move);
   }
 
   function handleRestart() {
@@ -98,7 +89,7 @@ export default function Game() {
     setLikes(0);
   }
 
-  const moves = history.map((move) => {
+  const moves = history.map((squares, move) => {
     let description;
     if (move > 0) {
       description = "Go to move #" + move;
@@ -107,29 +98,43 @@ export default function Game() {
     }
     return (
       <li key={move}>
-        <button onClick={() => jumpTo(move)}>{description}</button>
+        <button
+          className="text-blue-600 underline hover:text-blue-800"
+          onClick={() => jumpTo(move)}
+        >
+          {description}
+        </button>
       </li>
     );
   });
 
   return (
-    <div className="game">
-      <div className="game-board">
+    <div className="flex flex-col md:flex-row items-start gap-8 p-4">
+      <div>
         <Board xIsNext={xIsNext} squares={currentSquares} onPlay={handlePlay} />
         {gameOver && (
-          <div className="end-section">
-            <h3>{winner ? `🎉 ${winner} wins!` : "🤝 It's a draw!"}</h3>
-            <button onClick={() => setLikes(likes + 1)}>
+          <div className="mt-4 border-t pt-4">
+            <h3 className="text-lg font-medium mb-2">
+              {winner ? `🎉 ${winner} wins!` : "🤝 It's a draw!"}
+            </h3>
+            <button
+              onClick={() => setLikes(likes + 1)}
+              className="mr-2 bg-blue-100 hover:bg-blue-200 px-3 py-1 rounded"
+            >
               👍 Like ({likes})
             </button>
-            <button onClick={handleRestart} style={{ marginLeft: "10px" }}>
+            <button
+              onClick={handleRestart}
+              className="bg-gray-100 hover:bg-gray-200 px-3 py-1 rounded"
+            >
               🔁 Restart Game
             </button>
           </div>
         )}
       </div>
-      <div className="game-info">
-        <ol>{moves}</ol>
+      <div>
+        <h3 className="font-semibold mb-2">Moves</h3>
+        <ol className="list-disc pl-4 space-y-1">{moves}</ol>
       </div>
     </div>
   );
